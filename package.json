@@ -1,6 +1,6 @@
 {
   "name": "@cognitionai/metabase-mcp-server",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "A Model Context Protocol server for Metabase integration",
   "author": "Cognition <devin@cognition.ai>",
   "license": "MIT",
@@ -37,6 +37,7 @@
   ],
   "scripts": {
     "build": "tsc && node -e \"require('fs').chmodSync('build/server.js', '755')\" && mkdir -p dist && cp -r build/* dist/",
+    "prepare": "npm run build",
     "watch": "tsc --watch",
     "inspector": "npm run build && npx fastmcp inspect dist/server.js",
     "start": "npm run build && node dist/server.js",
