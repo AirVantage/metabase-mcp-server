@@ -153,48 +153,6 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
   });
 
   /**
-   * Delete or archive a Metabase card
-   * 
-   * Removes a card either by archiving (soft delete, preserves history) or permanent deletion.
-   * Use this to clean up unused cards, remove broken cards, or organize analytical content.
-   * 
-   * @param {number} card_id - The ID of the card to delete
-   * @param {boolean} [hard_delete=false] - If true, permanently delete; otherwise archive
-   * @returns {Promise<string>} JSON string confirming deletion
-   */
-  server.addTool({
-    name: "delete_card",
-    description: "Remove a Metabase card either by archiving (soft delete, preserves history) or permanent deletion - use this to clean up unused cards, remove broken cards, or organize analytical content",
-    metadata: { isWrite: true },
-    parameters: z.object({
-      card_id: z.number().describe("Card ID"),
-      hard_delete: z
-        .boolean()
-        .optional()
-        .default(false)
-        .describe("Hard delete if true, else archive"),
-    }).strict(),
-    execute: async (args: { card_id: number; hard_delete?: boolean }) => {
-      try {
-        await metabaseClient.deleteCard(args.card_id, args.hard_delete || false);
-        return JSON.stringify(
-          {
-            card_id: args.card_id,
-            action: args.hard_delete ? "deleted" : "archived",
-            status: "success",
-          },
-          null,
-          2
-        );
-      } catch (error) {
-        throw new Error(
-          `Failed to delete card ${args.card_id}: ${error instanceof Error ? error.message : "Unknown error"}`
-        );
-      }
-    },
-  });
-
-  /**
    * Execute a Metabase card query
    * 
    * Runs a card query and returns the actual data results. Use this to get current data
@@ -400,36 +358,6 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
       } catch (error) {
         throw new Error(
           `Failed to create public link for card ${args.card_id}: ${
-            error instanceof Error ? error.message : "Unknown error"
-          }`
-        );
-      }
-    },
-  });
-
-  /**
-   * Delete public link for a card
-   * 
-   * Removes public access to a Metabase card by deleting its public URL.
-   * Requires admin privileges. Use this to revoke external access to sensitive data,
-   * clean up unused public links, or update security permissions.
-   * 
-   * @param {number} card_id - The ID of the card to remove public access from
-   * @returns {Promise<string>} JSON string confirming deletion
-   */
-  server.addTool({
-    name: "delete_card_public_link",
-    description: "Remove public access to a Metabase card by deleting its public URL (requires admin privileges) - use this to revoke external access to sensitive data, clean up unused public links, or update security permissions",
-    parameters: z.object({
-      card_id: z.number().describe("Card ID"),
-    }).strict(),
-    execute: async (args: { card_id: number }) => {
-      try {
-        const result = await metabaseClient.deleteCardPublicLink(args.card_id);
-        return JSON.stringify(result, null, 2);
-      } catch (error) {
-        throw new Error(
-          `Failed to delete public link for card ${args.card_id}: ${
             error instanceof Error ? error.message : "Unknown error"
           }`
         );

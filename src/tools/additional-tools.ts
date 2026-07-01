@@ -224,37 +224,6 @@ export function addAdditionalTools(server: any, metabaseClient: MetabaseClient) 
   });
 
   /**
-   * Delete a collection
-   * 
-   * Permanently removes a collection from Metabase. Note that this will also
-   * affect any cards or dashboards contained within the collection. Use with
-   * caution as this action cannot be undone.
-   * 
-   * @param {number} collection_id - The ID of the collection to delete
-   * @returns {Promise<string>} JSON string confirming deletion status
-   */
-  server.addTool({
-    name: "delete_collection",
-    description: "Permanently delete a Metabase collection - use with caution as this affects contained content and cannot be undone",
-    metadata: { isWrite: true },
-    parameters: z.object({
-      collection_id: z.number().describe("The ID of the collection to delete"),
-    }).strict(),
-    execute: async (args: { collection_id: number }) => {
-      try {
-        await metabaseClient.deleteCollection(args.collection_id);
-        return JSON.stringify({
-          collection_id: args.collection_id,
-          action: "deleted",
-          status: "success"
-        }, null, 2);
-      } catch (error) {
-        throw new Error(`Failed to delete collection ${args.collection_id}: ${error instanceof Error ? error.message : 'Unknown error'}`);
-      }
-    },
-  });
-
-  /**
    * List all users
    * 
    * Retrieves all user accounts in the Metabase instance, including their
